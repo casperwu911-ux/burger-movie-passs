@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>威秀 × 漢堡王 — Burger & Movie Pass</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0a0a;font-family:'Noto Sans TC',sans-serif}
+
+:root{
+  --bk-red:#D62300;
+  --bk-orange:#FF8200;
+  --bk-yellow:#F5A623;
+  --bk-cream:#FFF8EE;
+  --vs-dark:#0D0D0D;
+  --vs-gold:#C9A84C;
+  --vs-silver:#E8E8E8;
+  --accent:#FF4D00;
+}
+
+#deck{width:100vw;height:100vh;position:relative;overflow:hidden}
+
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  justify-content:center;align-items:center;
+  padding:60px 80px;
+  opacity:0;pointer-events:none;
+  transition:none;
+  overflow:hidden;
+}
+.slide.active{opacity:1;pointer-events:all}
+.slide.entering .anim-item{animation:floatIn .7s cubic-bezier(.22,.68,0,1.2) both}
+.slide.entering .anim-item:nth-child(1){animation-delay:.05s}
+.slide.entering .anim-item:nth-child(2){animation-delay:.15s}
+.slide.entering .anim-item:nth-child(3){animation-delay:.25s}
+.slide.entering .anim-item:nth-child(4){animation-delay:.35s}
+.slide.entering .anim-item:nth-child(5){animation-delay:.45s}
+.slide.entering .anim-item:nth-child(6){animation-delay:.55s}
+.slide.entering .anim-item:nth-child(7){animation-delay:.65s}
+.slide.entering .anim-item:nth-child(8){animation-delay:.75s}
+
+@keyframes floatIn{
+  from{opacity:0;transform:translateY(32px) scale(.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* BG patterns */
+.bg-flame{
+  background:#0D0D0D;
+}
+.bg-flame::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 110%, #D6230020 0%, transparent 70%),
+             radial-gradient(ellipse 50% 40% at 85% 20%, #FF820012 0%, transparent 60%);
+  pointer-events:none;
+}
+.bg-cream{background:#FFF8EE}
+.bg-dark{background:#0a0a0a}
+.bg-rich{background:#111008}
+.bg-rich::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 50% at 20% 50%, #C9A84C0A 0%, transparent 70%);
+  pointer-events:none;
+}
+
+/* Typography */
+.eyebrow{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:13px;letter-spacing:.25em;
+  color:var(--bk-orange);text-transform:uppercase;
+  margin-bottom:12px;
+}
+.display{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(52px,8vw,96px);
+  line-height:.95;letter-spacing:.02em;
+  color:#fff;
+}
+.display em{color:var(--bk-orange);font-style:normal}
+.headline{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(36px,5vw,64px);
+  line-height:1;letter-spacing:.02em;color:#fff;
+}
+.headline em{color:var(--bk-orange);font-style:normal}
+.subhead{
+  font-size:14px;color:rgba(255,255,255,.55);
+  letter-spacing:.08em;text-transform:uppercase;
+  font-weight:400;line-height:1.6;
+}
+.body-text{
+  font-size:15px;color:rgba(255,255,255,.75);
+  line-height:1.8;font-weight:400;
+}
+.body-text-dark{
+  font-size:15px;color:rgba(0,0,0,.7);
+  line-height:1.8;font-weight:400;
+}
+.highlight{color:var(--bk-orange);font-weight:700}
+
+/* Divider */
+.rule{width:48px;height:3px;background:var(--bk-orange);margin:16px 0;border-radius:2px}
+.rule-gold{width:48px;height:3px;background:var(--vs-gold);margin:16px 0;border-radius:2px}
+
+/* Cards */
+.card{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:16px;padding:28px 24px;
+}
+.card-light{
+  background:#fff;border:1px solid rgba(0,0,0,.08);
+  border-radius:16px;padding:28px 24px;
+  box-shadow:0 4px 32px rgba(0,0,0,.06);
+}
+.card-accent{
+  background:rgba(214,35,0,.08);
+  border:1px solid rgba(214,35,0,.25);
+  border-radius:16px;padding:28px 24px;
+}
+.card-gold{
+  background:rgba(201,168,76,.08);
+  border:1px solid rgba(201,168,76,.25);
+  border-radius:16px;padding:24px 20px;
+}
+
+/* Tag / badge */
+.tag{
+  display:inline-block;
+  background:var(--bk-orange);color:#fff;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:12px;letter-spacing:.15em;
+  padding:4px 12px;border-radius:4px;
+}
+.tag-outline{
+  display:inline-block;
+  border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.6);
+  font-size:11px;letter-spacing:.1em;
+  padding:3px 10px;border-radius:4px;
+}
+
+/* Grid helpers */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;width:100%}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%}
+
+/* Number big */
+.big-num{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(40px,5vw,72px);
+  color:var(--bk-orange);line-height:1;
+}
+
+/* Pain dot */
+.pain-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--bk-red);display:inline-block;
+  margin-right:8px;flex-shrink:0;margin-top:5px;
+}
+
+/* Nav */
+#nav{
+  position:fixed;bottom:36px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;z-index:100;
+}
+.nav-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:rgba(255,255,255,.2);cursor:pointer;
+  transition:all .3s ease;
+}
+.nav-dot.on{background:var(--bk-orange);width:24px;border-radius:3px}
+
+/* Slide count */
+#counter{
+  position:fixed;bottom:36px;right:48px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:13px;color:rgba(255,255,255,.25);
+  letter-spacing:.1em;z-index:100;
+}
+
+/* Arrows */
+.arrow-hint{
+  position:fixed;top:50%;
+  font-size:11px;color:rgba(255,255,255,.2);
+  letter-spacing:.12em;z-index:100;
+  transform:translateY(-50%);transition:color .2s;
+  cursor:pointer;
+}
+.arrow-hint:hover{color:rgba(255,255,255,.6)}
+#arr-l{left:20px}
+#arr-r{right:20px}
+
+/* Ticker */
+.ticker-wrap{overflow:hidden;width:100%;position:relative;margin:0 -80px}
+.ticker{
+  display:flex;gap:0;white-space:nowrap;
+  animation:ticker 18s linear infinite;
+}
+.ticker span{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:13px;letter-spacing:.2em;
+  color:rgba(255,255,255,.18);padding:0 32px;
+}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* Flame icon */
+.flame-icon{font-size:72px;line-height:1;filter:none}
+
+/* Logo row */
+.logo-row{
+  display:flex;align-items:center;gap:16px;
+}
+.logo-badge{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:15px;letter-spacing:.1em;
+  padding:6px 16px;border-radius:6px;
+}
+.logo-vs{background:#fff;color:#0D0D0D}
+.logo-bk{background:var(--bk-red);color:#fff}
+.logo-x{color:rgba(255,255,255,.4);font-family:'Bebas Neue',sans-serif;font-size:20px}
+
+/* Comparison table */
+.comp-table{width:100%;border-collapse:collapse}
+.comp-table th{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:13px;letter-spacing:.1em;
+  padding:10px 14px;text-align:left;
+  border-bottom:2px solid rgba(255,255,255,.1);
+}
+.comp-table td{
+  font-size:13px;padding:9px 14px;
+  border-bottom:1px solid rgba(255,255,255,.05);
+  color:rgba(255,255,255,.7);
+}
+.comp-table tr:last-child td{border-bottom:none}
+.check{color:#4CAF50;font-size:16px}
+.cross{color:rgba(255,255,255,.2);font-size:16px}
+.col-hl{background:rgba(245,166,35,.05)}
+
+/* Steps */
+.step-num{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:48px;color:rgba(255,130,0,.15);
+  line-height:1;
+}
+.step-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:18px;color:var(--bk-orange);
+  letter-spacing:.05em;margin:4px 0;
+}
+.step-body{font-size:13px;color:rgba(255,255,255,.55);line-height:1.6}
+
+/* KPI row */
+.kpi-val{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:36px;color:var(--bk-orange);line-height:1;
+}
+.kpi-label{font-size:12px;color:rgba(255,255,255,.4);letter-spacing:.08em;margin-top:4px}
+
+/* Progress bar */
+.progress-wrap{background:rgba(255,255,255,.08);border-radius:4px;height:6px;width:100%;margin:6px 0}
+.progress-fill{height:6px;border-radius:4px;background:linear-gradient(90deg,var(--bk-red),var(--bk-orange))}
+
+/* Slide 1 specific */
+#s1 .center-content{text-align:center;position:relative;z-index:1}
+.crown{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:11px;letter-spacing:.35em;color:rgba(255,255,255,.3);
+  margin-bottom:24px;
+}
+
+/* Slide 1 big circle bg */
+.circle-bg{
+  position:absolute;
+  width:600px;height:600px;
+  border-radius:50%;
+  border:1px solid rgba(255,130,0,.07);
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.circle-bg:nth-child(2){
+  width:800px;height:800px;
+  border-color:rgba(255,130,0,.04);
+}
+.circle-bg:nth-child(3){
+  width:1000px;height:1000px;
+  border-color:rgba(255,130,0,.025);
+}
+
+/* Two col layout */
+.two-col{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:60px;width:100%;align-items:start;
+}
+.two-col-wide{
+  display:grid;grid-template-columns:1.2fr 1fr;
+  gap:60px;width:100%;align-items:start;
+}
+
+/* Quote */
+.quote-mark{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:80px;color:rgba(255,130,0,.15);
+  line-height:.7;margin-bottom:8px;
+}
+
+/* List item */
+.li-item{
+  display:flex;gap:10px;align-items:flex-start;
+  margin-bottom:12px;
+}
+.li-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--bk-orange);flex-shrink:0;margin-top:6px;
+}
+
+/* Phase chip */
+.phase-chip{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:50px;padding:8px 16px;
+  font-size:13px;color:rgba(255,255,255,.75);
+  margin-bottom:10px;width:100%;
+}
+.phase-num{
+  font-family:'Bebas Neue',sans-serif;
+  color:var(--bk-orange);font-size:16px;min-width:20px;
+}
+
+/* Slide 15 conclusion */
+.concl-word{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(28px,3.5vw,48px);
+  color:rgba(255,255,255,.08);
+  letter-spacing:.05em;
+}
+
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ─── SLIDE 1: COVER ─── -->
+<div class="slide bg-flame active" id="s1">
+  <div class="circle-bg"></div>
+  <div class="circle-bg"></div>
+  <div class="circle-bg"></div>
+  <div class="center-content">
+    <div class="crown anim-item">威秀影城 × BURGER KING — 2025 聯名企劃</div>
+    <div class="anim-item logo-row" style="justify-content:center;margin-bottom:32px">
+      <span class="logo-badge logo-vs">威秀影城</span>
+      <span class="logo-x">×</span>
+      <span class="logo-badge logo-bk">BURGER KING</span>
+    </div>
+    <div class="anim-item display" style="text-align:center;max-width:900px">
+      BURGER<br>&amp; <em>MOVIE</em><br>PASS
+    </div>
+    <div class="anim-item rule" style="margin:24px auto"></div>
+    <div class="anim-item subhead" style="text-align:center;max-width:480px">
+      提前訂票 × 預購餐點 × 觀影體驗升級
+    </div>
+    <div class="anim-item" style="margin-top:40px">
+      <span class="tag">提案簡報</span>
+    </div>
+  </div>
+  <div class="ticker-wrap anim-item" style="position:absolute;bottom:80px">
+    <div class="ticker">
+      <span>BURGER & MOVIE PASS ★ 威秀影城 ★ BURGER KING ★ 預購餐點 ★ 觀影升級 ★</span>
+      <span>BURGER & MOVIE PASS ★ 威秀影城 ★ BURGER KING ★ 預購餐點 ★ 觀影升級 ★</span>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 2: CHALLENGE ─── -->
+<div class="slide bg-dark" id="s2">
+  <div style="width:100%;max-width:1100px">
+    <div class="anim-item eyebrow">The Industry Challenge</div>
+    <div class="anim-item headline">電影院產業<br><em>正在改變</em></div>
+    <div class="anim-item rule"></div>
+    <div class="anim-item two-col" style="margin-top:32px">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.1em;color:var(--bk-orange);margin-bottom:8px">串流平台衝擊</div>
+          <div class="body-text">隨著 Netflix、Disney+ 等串流平台崛起，消費者在家觀影的選擇大幅增加，電影院不再是唯一選項。</div>
+        </div>
+        <div class="card">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.1em;color:var(--bk-orange);margin-bottom:8px">體驗期待提升</div>
+          <div class="body-text">觀眾不再只追求電影內容本身，更期待更完整、更便利且具娛樂性的消費體驗。</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card-accent">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.1em;color:var(--bk-red);margin-bottom:8px">關鍵痛點</div>
+          <div class="body-text">餐飲收入成為影城重要獲利來源，但消費者常因<span class="highlight">排隊時間過長</span>而放棄購買，直接影響營收。</div>
+        </div>
+        <div style="text-align:right">
+          <div class="big-num">62%</div>
+          <div class="subhead" style="text-align:right">消費者因排隊放棄購餐</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 3: WHY SOLVE ─── -->
+<div class="slide bg-dark" id="s3">
+  <div style="width:100%;max-width:1100px">
+    <div class="anim-item eyebrow">為什麼值得解決？</div>
+    <div class="anim-item headline">現有觀影流程<br><em>存在體驗斷層</em></div>
+    <div class="anim-item rule"></div>
+    <div class="anim-item" style="margin-top:32px">
+      <div class="grid3">
+        <div class="card" style="text-align:center">
+          <div style="font-size:36px;margin-bottom:12px">🎫</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.05em;color:#fff;margin-bottom:8px">購票流程</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.45)">線上完成，快速方便</div>
+        </div>
+        <div class="card-accent" style="text-align:center;position:relative">
+          <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--bk-red);color:#fff;font-size:10px;letter-spacing:.1em;padding:3px 10px;border-radius:4px;font-family:'Bebas Neue',sans-serif">斷點</div>
+          <div style="font-size:36px;margin-bottom:12px">⚡</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.05em;color:var(--bk-red);margin-bottom:8px">到場排隊</div>
+          <div style="font-size:13px;color:rgba(255,100,0,.7)">時間浪費、焦慮高</div>
+        </div>
+        <div class="card" style="text-align:center">
+          <div style="font-size:36px;margin-bottom:12px">🎬</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.05em;color:#fff;margin-bottom:8px">觀影體驗</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.45)">應是完整旅程的終點</div>
+        </div>
+      </div>
+    </div>
+    <div class="anim-item" style="margin-top:24px">
+      <div class="card" style="background:rgba(245,166,35,.05);border-color:rgba(245,166,35,.2)">
+        <div style="font-size:14px;color:rgba(255,255,255,.7);line-height:1.8;text-align:center">
+          若能<span class="highlight">整合購票與餐飲流程</span>，將能有效提升消費者滿意度，同時為雙品牌創造顯著附加價值
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 4: OPPORTUNITY ─── -->
+<div class="slide bg-dark" id="s4">
+  <div style="width:100%;max-width:1100px">
+    <div class="anim-item eyebrow">潛在商業機會</div>
+    <div class="anim-item headline">創造<em>雙品牌</em><br>共贏效益</div>
+    <div class="anim-item rule"></div>
+    <div class="anim-item two-col" style="margin-top:32px;gap:32px">
+      <div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.1em;color:#fff;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)">
+          <span class="logo-badge logo-vs" style="font-size:11px;padding:3px 10px;margin-right:8px">威秀影城</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="li-item"><div class="li-dot"></div><div class="body-text">提升<span class="highlight">預售票比例</span>，強化收入穩定性</div></div>
+          <div class="li-item"><div class="li-dot"></div><div class="body-text">增加餐飲<span class="highlight">附加收入</span>流</div></div>
+          <div class="li-item"><div class="li-dot"></div><div class="body-text">提高<span class="highlight">會員活躍度</span>與黏著性</div></div>
+          <div class="li-item"><div class="li-dot"></div><div class="body-text">強化<span class="highlight">品牌差異化</span>競爭優勢</div></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.1em;color:#fff;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)">
+          <span class="logo-badge logo-bk" style="font-size:11px;padding:3px 10px;margin-right:8px">BURGER KING</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="li-item"><div class="li-dot"></div><div class="body-text">精準接觸<span class="highlight">年輕族群</span>消費市場</div></div>
+          <div class="li-item"><div class="li-dot"></div><div class="body-text">開拓<span class="highlight">非傳統通路</span>銷售機會</div></div>
+          <div class="li-item"><div class="li-dot"></div><div class="body-text">提高<span class="highlight">品牌曝光</span>與話題性</div></div>
+          <div class="li-item"><div class="li-dot"></div><div class="body-text">建立<span class="highlight">娛樂消費場景</span>連結</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 5: PROBLEM STATEMENT ─── -->
+<div class="slide bg-flame" id="s5">
+  <div style="width:100%;max-width:1000px;text-align:center">
+    <div class="anim-item eyebrow">Problem Statement</div>
+    <div class="anim-item display" style="text-align:center">
+      我們要<br><em>解決</em>的<br>問題
+    </div>
+    <div class="anim-item rule" style="margin:24px auto"></div>
+    <div class="anim-item" style="max-width:680px;margin:0 auto">
+      <div class="card" style="background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);padding:32px 40px">
+        <div class="quote-mark">"</div>
+        <div style="font-size:17px;color:rgba(255,255,255,.85);line-height:1.9">
+          目標客群希望在<span class="highlight">有限時間內</span>獲得更完整、更方便的娛樂體驗。<br>
+          然而目前電影票與餐飲消費流程<span class="highlight">彼此獨立</span>，造成額外等待成本與消費阻礙。
+        </div>
+      </div>
+    </div>
+    <div class="anim-item" style="margin-top:28px">
+      <div class="tag">我們的使命：打造整合式觀影餐飲服務</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 6: TARGET AUDIENCE ─── -->
+<div class="slide bg-dark" id="s6">
+  <div style="width:100%;max-width:1100px">
+    <div class="anim-item eyebrow">Target Audience</div>
+    <div class="anim-item headline">核心<em>目標</em>受眾</div>
+    <div class="anim-item rule"></div>
+    <div class="anim-item" style="margin-top:28px">
+      <div class="grid3" style="margin-bottom:20px">
+        <div class="card" style="text-align:center;padding:20px 16px">
+          <div style="font-size:28px;margin-bottom:8px">💑</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:#fff;letter-spacing:.05em">情侶</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:4px">約會首選場景</div>
+        </div>
+        <div class="card" style="text-align:center;padding:20px 16px">
+          <div style="font-size:28px;margin-bottom:8px">🎓</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:#fff;letter-spacing:.05em">學生族群</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:4px">CP值導向消費</div>
+        </div>
+        <div class="card" style="text-align:center;padding:20px 16px">
+          <div style="font-size:28px;margin-bottom:8px">💼</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:#fff;letter-spacing:.05em">上班族</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:4px">時間效率優先</div>
+        </div>
+      </div>
+      <div class="grid2" style="gap:20px">
+        <div class="card" style="text-align:center;padding:20px 16px">
+          <div style="font-size:28px;margin-bottom:8px">👨‍👩‍👧‍👦</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:#fff;letter-spacing:.05em">家庭觀影客</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.4);margin-top:4px">一次滿足全家需求</div>
+        </div>
+        <div class="card-accent" style="text-align:center;padding:20px 16px">
+          <div style="font-size:28px;margin-bottom:8px">🎬</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--bk-orange);letter-spacing:.05em">核心</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:.02em">18–35歲</div>
+          <div style="font-size:12px;color:rgba(255,130,0,.7);margin-top:4px">重視時間效率 × 品牌體驗 × 社群分享</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 7: PAIN POINTS ─── -->
+<div class="slide bg-dark" id="s7">
+  <div style="width:100%;max-width:1100px">
+    <div class="anim-item eyebrow">使用者洞察</div>
+    <div class="anim-item headline">痛點與<em>需求</em></div>
+    <div class="anim-item rule"></div>
+    <div class="anim-item two-col" style="margin-top:28px;gap:32px">
+      <div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.15em;color:var(--bk-red);margin-bottom:16px">PAIN POINTS</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card" style="padding:16px 20px;display:flex;gap:12px;align-items:flex-start">
+            <span style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--bk-red);min-width:28px">01</span>
+            <div class="body-text">電影開演前排隊買餐<span class="highlight">時間過長</span></div>
+          </div>
+          <div class="card" style="padding:16px 20px;display:flex;gap:12px;align-items:flex-start">
+            <span style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--bk-red);min-width:28px">02</span>
+            <div class="body-text">擔心排隊<span class="highlight">錯過電影開場</span></div>
+          </div>
+          <div class="card" style="padding:16px 20px;display:flex;gap:12px;align-items:flex-start">
+            <span style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--bk-red);min-width:28px">03</span>
+            <div class="body-text">現有影城餐飲<span class="highlight">缺乏新鮮感</span></div>
+          </div>
+          <div class="card" style="padding:16px 20px;display:flex;gap:12px;align-items:flex-start">
+            <span style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--bk-red);min-width:28px">04</span>
+            <div class="body-text">購票與購餐<span class="highlight">需分開操作</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.15em;color:var(--bk-orange);margin-bottom:16px">USER NEEDS</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card-gold" style="padding:16px 20px">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--vs-gold);letter-spacing:.05em">快速取餐</div>
+            <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px">零等待，直接進場</div>
+          </div>
+          <div class="card-gold" style="padding:16px 20px">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--vs-gold);letter-spacing:.05em">預先規劃</div>
+            <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px">提前決定，減少焦慮</div>
+          </div>
+          <div class="card-gold" style="padding:16px 20px">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--vs-gold);letter-spacing:.05em">更多元餐點</div>
+            <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px">跳脫爆米花框架</div>
+          </div>
+          <div class="card-gold" style="padding:16px 20px">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--vs-gold);letter-spacing:.05em">完整娛樂體驗</div>
+            <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px">從購票到觀影一條龍</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 8: VALIDATION ─── -->
+<div class="slide bg-dark" id="s8">
+  <div style="width:100%;max-width:1100px">
+    <div class="anim-item eyebrow">Market Validation</div>
+    <div class="anim-item headline">如何<em>驗證</em>需求？</div>
+    <div class="anim-item rule"></div>
+    <div class="anim-item" style="margin-top:28px">
+      <div class="grid2" style="gap:16px">
+        <div class="card">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--bk-orange);line-height:1">01</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.05em;color:#fff;margin:8px 0 6px">使用者訪談</div>
+          <div class="body-text">訪問 20–30 位影城消費者，深度了解觀影前購餐行為與期待</div>
+        </div>
+        <div class="card">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--bk-orange);line-height:1">02</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.05em;color:#fff;margin:8px 0 6px">問卷調查</div>
+          <div class="body-text">量化調查是否願意提前預訂餐點及願付溢價比例</div>
+        </div>
+        <div class="card">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--bk-orange);line-height:1">03</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.05em;color:#fff;margin:8px 0 6px">競品觀察</div>
+          <div class="body-text">分析速食品牌與娛樂產業聯名成功案例，驗證市場可行性</div>
+        </div>
+        <div class="card">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--bk-orange);line-height:1">04</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.05em;color:#fff;margin:8px 0 6px">數據追蹤</div>
+          <div class="body-text">分析預購率、取餐率與回購率，以數據佐證市場假設</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 9: PRODUCT INTRO ─── -->
+<div class="slide bg-flame" id="s9">
+  <div style="width:100%;max-width:1000px;text-align:center">
+    <div class="anim-item eyebrow">Product Introduction</div>
+    <div class="anim-item display" style="text-align:center">
+      產品<em>願景</em>
+    </div>
+    <div class="anim-item rule" style="margin:24px auto"></div>
+    <div class="anim-item" style="display:flex;flex-direction:column;gap:16px;max-width:700px;margin:0 auto">
+      <div class="card" style="padding:24px 32px;text-align:left">
+        <div style="display:flex;gap:16px;align-items:flex-start">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--bk-orange);line-height:1;min-width:40px">🏆</div>
+          <div>
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.05em;color:#fff;margin-bottom:6px">打造全台最完整的電影與餐飲整合體驗</div>
+            <div class="body-text">讓消費者從購票開始，即同步完成觀影與用餐規劃</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-accent" style="padding:24px 32px;text-align:left">
+        <div style="display:flex;gap:16px;align-items:flex-start">
+          <div style="font-size:36px;line-height:1;min-width:40px">🎬</div>
+          <div>
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.05em;color:var(--bk-orange);margin-bottom:6px">電影不只是兩小時的觀影行為</div>
+            <div class="body-text">而是一場從購票、預購餐點，到進場享用的<span class="highlight">完整娛樂消費旅程</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 10: MVP ─── -->
+<div class="slide bg-dark" id="s10">
+  <div style="width:100%;max-width:1100px">
+    <div class="anim-item eyebrow">Minimum Viable Product</div>
+    <div class="anim-item headline">MVP<em>功能</em>介紹</div>
+    <div class="anim-item rule"></div>
+    <div class="anim-item" style="margin-top:28px">
+      <div class="grid3" style="gap:14px">
+        <div class="card" style="padding:22px 20px">
+          <div style="font-size:28px;margin-bottom:10px">📱</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:.05em;color:var(--bk-orange);margin-bottom:6px">威秀 APP 線上訂票</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.45);line-height:1.6">整合既有會員系統，流暢的購票流程</div>
+        </div>
+        <div class="card" style="padding:22px 20px">
+          <div style="font-size:28px;margin-bottom:10px">🍔</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:.05em;color:var(--bk-orange);margin-bottom:6px">同步加購漢堡王套餐</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.45);line-height:1.6">購票流程中一鍵選配餐點</div>
+        </div>
+        <div class="card" style="padding:22px 20px">
+          <div style="font-size:28px;margin-bottom:10px">⏰</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:.05em;color:var(--bk-orange);margin-bottom:6px">選擇取餐時間</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.45);line-height:1.6">指定入場前幾分鐘備妥餐點</div>
+        </div>
+        <div class="card" style="padding:22px 20px">
+          <div style="font-size:28px;margin-bottom:10px">🏪</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:.05em;color:var(--bk-orange);margin-bottom:6px">影城專屬取餐櫃台</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.45);line-height:1.6">威秀 BK 快取站，獨立服務動線</div>
+        </div>
+        <div class="card" style="padding:22px 20px">
+          <div style="font-size:28px;margin-bottom:10px">📲</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:.05em;color:var(--bk-orange);margin-bottom:6px">QR Code 快速領餐</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.45);line-height:1.6">掃碼即取，無需等待叫號</div>
+        </div>
+        <div class="card-accent" style="padding:22px 20px">
+          <div style="font-size:28px;margin-bottom:10px">👑</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:.05em;color:var(--bk-red);margin-bottom:6px">聯名限定套餐</div>
+          <div style="font-size:12px;color:rgba(255,100,0,.6);line-height:1.6">獨家聯名款，製造社群話題</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 11: MVP vs PAIN POINTS ─── -->
+<div class="slide bg-dark" id="s11">
+  <div style="width:100%;max-width:1100px">
+    <div class="anim-item eyebrow">Solution Mapping</div>
+    <div class="anim-item headline">MVP<em>解決</em>痛點</div>
+    <div class="anim-item rule"></div>
+    <div class="anim-item" style="margin-top:28px;display:flex;flex-direction:column;gap:10px">
+      <div class="card" style="padding:16px 24px;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.05em;color:var(--bk-orange)">線上預購套餐</div>
+        <div style="font-size:18px;color:rgba(255,255,255,.2)">→</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.6)">避免現場排隊</div>
+      </div>
+      <div class="card" style="padding:16px 24px;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.05em;color:var(--bk-orange)">指定取餐時間</div>
+        <div style="font-size:18px;color:rgba(255,255,255,.2)">→</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.6)">減少等待焦慮</div>
+      </div>
+      <div class="card" style="padding:16px 24px;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.05em;color:var(--bk-orange)">QR Code 取餐</div>
+        <div style="font-size:18px;color:rgba(255,255,255,.2)">→</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.6)">提升領餐效率</div>
+      </div>
+      <div class="card" style="padding:16px 24px;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.05em;color:var(--bk-orange)">聯名套餐</div>
+        <div style="font-size:18px;color:rgba(255,255,255,.2)">→</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.6)">增加體驗新鮮感</div>
+      </div>
+      <div class="card-accent" style="padding:16px 24px;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.05em;color:var(--bk-red)">購票整合購餐</div>
+        <div style="font-size:18px;color:rgba(255,100,0,.4)">→</div>
+        <div style="font-size:13px;color:rgba(255,100,0,.7)">降低操作成本</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 12: DIFFERENTIATION ─── -->
+<div class="slide bg-dark" id="s12">
+  <div style="width:100%;max-width:1100px">
+    <div class="anim-item eyebrow">Market Differentiation</div>
+    <div class="anim-item headline">市場<em>差異化</em>分析</div>
+    <div class="anim-item rule"></div>
+    <div class="anim-item" style="margin-top:28px">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th style="color:rgba(255,255,255,.5)">功能項目</th>
+            <th style="color:rgba(255,255,255,.5)">一般影城</th>
+            <th class="col-hl" style="color:var(--bk-orange)">威秀 × 漢堡王</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>線上購票</td><td><span class="check">✓</span></td><td class="col-hl"><span class="check">✓</span></td></tr>
+          <tr><td>現場餐飲</td><td><span class="check">✓</span> 爆米花為主</td><td class="col-hl"><span class="check">✓</span> 漢堡王精選套餐</td></tr>
+          <tr><td>速食品牌聯名</td><td><span class="cross">✗</span></td><td class="col-hl"><span class="check" style="color:var(--bk-orange)">✓</span></td></tr>
+          <tr><td>提前預購取餐</td><td><span class="cross">✗</span></td><td class="col-hl"><span class="check" style="color:var(--bk-orange)">✓</span></td></tr>
+          <tr><td>指定領餐時間</td><td><span class="cross">✗</span></td><td class="col-hl"><span class="check" style="color:var(--bk-orange)">✓</span></td></tr>
+          <tr><td>QR Code 快速領餐</td><td><span class="cross">✗</span></td><td class="col-hl"><span class="check" style="color:var(--bk-orange)">✓</span></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:20px">
+        <div class="card-accent" style="padding:14px 20px;text-align:center">
+          <div style="font-size:14px;color:rgba(255,100,0,.9)">本方案提供<span class="highlight">更完整且便利</span>的觀影前體驗，競爭者難以快速複製</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 13: MARKET TEST ─── -->
+<div class="slide bg-dark" id="s13">
+  <div style="width:100%;max-width:1100px">
+    <div class="anim-item eyebrow">Go-to-Market</div>
+    <div class="anim-item headline">MVP <em>市場</em>測試</div>
+    <div class="anim-item rule"></div>
+    <div class="anim-item two-col" style="margin-top:28px;gap:32px">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="phase-chip"><span class="phase-num">01</span>選擇 3 家威秀影城試營運</div>
+        <div class="phase-chip"><span class="phase-num">02</span>推出限定聯名套餐</div>
+        <div class="phase-chip"><span class="phase-num">03</span>收集會員使用數據</div>
+        <div class="phase-chip"><span class="phase-num">04</span>分析消費者滿意度與回饋</div>
+      </div>
+      <div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.15em;color:rgba(255,255,255,.4);margin-bottom:16px">觀察指標 KPI</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;color:rgba(255,255,255,.65)">預購率</span>
+            <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--bk-orange)">目標 20%+</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;color:rgba(255,255,255,.65)">取餐率</span>
+            <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--bk-orange)">目標 90%+</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;color:rgba(255,255,255,.65)">客單價</span>
+            <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--bk-orange)">成長 15%</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;color:rgba(255,255,255,.65)">社群分享量</span>
+            <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--bk-orange)">提升 30%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 14: SUCCESS METRICS ─── -->
+<div class="slide bg-dark" id="s14">
+  <div style="width:100%;max-width:1100px">
+    <div class="anim-item eyebrow">Success Metrics</div>
+    <div class="anim-item headline">MVP <em>成功</em>指標</div>
+    <div class="anim-item rule"></div>
+    <div class="anim-item" style="margin-top:28px">
+      <div class="grid3" style="gap:16px">
+        <div class="card" style="text-align:center;padding:24px 16px">
+          <div class="kpi-val">20%</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.55);margin-top:6px;line-height:1.5">預購餐點<br>使用率</div>
+          <div class="progress-wrap" style="margin-top:12px"><div class="progress-fill" style="width:20%"></div></div>
+        </div>
+        <div class="card" style="text-align:center;padding:24px 16px">
+          <div class="kpi-val">15%</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.55);margin-top:6px;line-height:1.5">套餐<br>加購率</div>
+          <div class="progress-wrap" style="margin-top:12px"><div class="progress-fill" style="width:15%"></div></div>
+        </div>
+        <div class="card" style="text-align:center;padding:24px 16px">
+          <div class="kpi-val">4.5⭐</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.55);margin-top:6px;line-height:1.5">消費者<br>滿意度</div>
+          <div class="progress-wrap" style="margin-top:12px"><div class="progress-fill" style="width:90%"></div></div>
+        </div>
+        <div class="card" style="text-align:center;padding:24px 16px">
+          <div class="kpi-val">+10%</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.55);margin-top:6px;line-height:1.5">會員<br>回購率</div>
+          <div class="progress-wrap" style="margin-top:12px"><div class="progress-fill" style="width:10%"></div></div>
+        </div>
+        <div class="card-accent" style="text-align:center;padding:24px 16px">
+          <div class="kpi-val">+15%</div>
+          <div style="font-size:13px;color:rgba(255,100,0,.7);margin-top:6px;line-height:1.5">影城餐飲<br>營收成長</div>
+          <div class="progress-wrap" style="margin-top:12px"><div class="progress-fill" style="width:15%"></div></div>
+        </div>
+        <div class="card" style="text-align:center;padding:24px 16px">
+          <div class="kpi-val">+30%</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.55);margin-top:6px;line-height:1.5">社群<br>互動量</div>
+          <div class="progress-wrap" style="margin-top:12px"><div class="progress-fill" style="width:30%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SLIDE 15: CONCLUSION ─── -->
+<div class="slide bg-flame" id="s15">
+  <div style="width:100%;max-width:1000px;text-align:center;position:relative;z-index:1">
+    <div class="anim-item" style="margin-bottom:20px">
+      <div class="logo-row" style="justify-content:center">
+        <span class="logo-badge logo-vs">威秀影城</span>
+        <span class="logo-x">×</span>
+        <span class="logo-badge logo-bk">BURGER KING</span>
+      </div>
+    </div>
+    <div class="anim-item display" style="text-align:center;margin-bottom:8px">
+      BURGER &amp;<br><em>MOVIE</em> PASS
+    </div>
+    <div class="anim-item rule" style="margin:20px auto 24px"></div>
+    <div class="anim-item" style="max-width:680px;margin:0 auto">
+      <div class="body-text" style="font-size:16px;line-height:2;color:rgba(255,255,255,.7)">
+        透過品牌合作，將<span class="highlight">購票、餐飲與觀影體驗</span>整合成單一服務流程。<br>
+        不僅解決排隊與時間成本問題，更能提升品牌價值、增加營收機會，<br>
+        創造消費者、威秀影城與漢堡王<span class="highlight">三方共贏</span>的全新娛樂體驗。
+      </div>
+    </div>
+    <div class="anim-item" style="display:flex;gap:12px;justify-content:center;margin-top:32px">
+      <span class="tag-outline">消費者體驗升級</span>
+      <span class="tag-outline">雙品牌共贏</span>
+      <span class="tag-outline">創新觀影旅程</span>
+    </div>
+  </div>
+  <div class="ticker-wrap anim-item" style="position:absolute;bottom:80px">
+    <div class="ticker">
+      <span>BURGER & MOVIE PASS ★ 三方共贏 ★ 威秀 × BK 2025 ★ 觀影體驗升級 ★ 整合式服務 ★</span>
+      <span>BURGER & MOVIE PASS ★ 三方共贏 ★ 威秀 × BK 2025 ★ 觀影體驗升級 ★ 整合式服務 ★</span>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div id="nav"></div>
+<div id="counter">1 / 15</div>
+<div class="arrow-hint" id="arr-l">◂</div>
+<div class="arrow-hint" id="arr-r">▸</div>
+
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const nav = document.getElementById('nav');
+const counter = document.getElementById('counter');
+let cur = 0;
+const total = slides.length;
+
+// Build nav dots
+for(let i=0;i<total;i++){
+  const d = document.createElement('div');
+  d.className='nav-dot'+(i===0?' on':'');
+  d.onclick=()=>goTo(i);
+  nav.appendChild(d);
+}
+
+function goTo(n){
+  if(n===cur)return;
+  slides[cur].classList.remove('active','entering');
+  cur=((n%total)+total)%total;
+  slides[cur].classList.add('active');
+  // Force reflow for animation restart
+  void slides[cur].offsetWidth;
+  slides[cur].classList.add('entering');
+  document.querySelectorAll('.nav-dot').forEach((d,i)=>d.classList.toggle('on',i===cur));
+  counter.textContent=(cur+1)+' / '+total;
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')goTo(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')goTo(cur-1);
+});
+document.getElementById('arr-r').onclick=()=>goTo(cur+1);
+document.getElementById('arr-l').onclick=()=>goTo(cur-1);
+
+// Touch swipe
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>50){dx<0?goTo(cur+1):goTo(cur-1)}
+},{passive:true});
+
+// Auto fullscreen
+document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(()=>{});
+
+// Start first slide animation
+slides[0].classList.add('entering');
+</script>
+</body>
+</html>
